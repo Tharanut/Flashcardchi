@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chinese Flashcards • คำศัพท์ภาษาจีน</title>
+<style>
+:root {
+  --bg1:#fff4fb; --bg2:#eef8ff; --ink:#26324a; --muted:#6f7890;
+  --pink:#ff76a8; --blue:#62b8ff; --card:#ffffff; --green:#51c878;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; min-height:100vh; font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;
+  color:var(--ink); background:
+  radial-gradient(circle at 15% 10%, #ffe0ef 0 10%, transparent 35%),
+  radial-gradient(circle at 85% 15%, #dff3ff 0 12%, transparent 35%),
+  linear-gradient(135deg,var(--bg1),var(--bg2));
+}
+.app { max-width:880px; margin:auto; padding:22px 16px 36px; }
+header { text-align:center; }
+h1 { margin:4px 0 6px; font-size:clamp(26px,5vw,44px); }
+.subtitle { color:var(--muted); margin-bottom:18px; }
+.toolbar {
+  display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px;
+}
+select, button {
+  border:0; border-radius:14px; padding:11px 15px; font-size:16px; font-weight:700;
+  box-shadow:0 6px 18px rgba(44,68,110,.12); cursor:pointer;
+}
+select { background:#fff; color:var(--ink); }
+button { background:#fff; color:var(--ink); }
+button:hover { transform:translateY(-1px); }
+.card-wrap { perspective:1200px; }
+.card {
+  min-height:470px; background:rgba(255,255,255,.94); border:4px solid rgba(255,255,255,.8);
+  border-radius:30px; box-shadow:0 18px 50px rgba(66,87,130,.18);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:28px; text-align:center; position:relative; overflow:hidden;
+}
+.card:before, .card:after {
+  content:""; position:absolute; width:150px; height:150px; border-radius:50%; opacity:.22;
+}
+.card:before { background:var(--pink); left:-55px; top:-55px; }
+.card:after { background:var(--blue); right:-55px; bottom:-55px; }
+.badge {
+  position:absolute; top:18px; left:18px; background:#f0f5ff; border-radius:999px;
+  padding:7px 12px; font-size:14px; color:#52617d;
+}
+.count { position:absolute; top:20px; right:20px; color:var(--muted); font-weight:700; }
+.emoji {
+  width:170px; height:170px; border-radius:38px; display:grid; place-items:center;
+  font-size:92px; background:linear-gradient(145deg,#fff7fb,#edf8ff);
+  box-shadow:inset 0 0 0 4px #fff, 0 12px 30px rgba(70,100,150,.12);
+  margin:20px 0 16px;
+}
+.zh { font-size:clamp(48px,10vw,82px); font-weight:900; line-height:1.1; letter-spacing:2px; }
+.pinyin { font-size:clamp(22px,4vw,32px); color:#5a72aa; margin-top:10px; }
+.thai-box {
+  margin-top:18px; width:min(100%,560px); background:#fff6cf; border:2px dashed #f1b93f;
+  border-radius:18px; padding:14px 18px; font-size:clamp(21px,4vw,30px); font-weight:800;
+  display:none;
+}
+.thai-box.show { display:block; animation:pop .22s ease-out; }
+@keyframes pop { from {opacity:0; transform:scale(.94)} to {opacity:1; transform:scale(1)} }
+.actions { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
+.thai-btn { background:linear-gradient(135deg,#ff6fa4,#ff9b76); color:white; min-width:140px; }
+.nav-btn { background:#fff; min-width:110px; }
+.shuffle-btn { background:linear-gradient(135deg,#59b8ff,#63d2c2); color:white; }
+.progress {
+  height:12px; background:#e8edf7; border-radius:999px; overflow:hidden; margin-top:18px;
+}
+.progress > div { height:100%; background:linear-gradient(90deg,var(--pink),var(--blue)); width:0; transition:.25s; }
+.footer-note { text-align:center; color:var(--muted); font-size:13px; margin-top:14px; }
+@media (max-width:560px) {
+  .card { min-height:430px; padding:20px; }
+  .emoji { width:140px; height:140px; font-size:76px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>中文 Flashcards</h1>
+    <div class="subtitle">ภาษาจีน • รูปภาพ • พินอิน • กดปุ่ม Thai เพื่อดูคำแปล</div>
+  </header>
+
+  <div class="toolbar">
+    <select id="category" aria-label="เลือกหมวด"></select>
+    <button class="shuffle-btn" id="shuffle">🔀 สุ่มคำศัพท์</button>
+  </div>
+
+  <div class="card-wrap">
+    <main class="card">
+      <div class="badge" id="badge"></div>
+      <div class="count" id="count"></div>
+      <div class="emoji" id="emoji"></div>
+      <div class="zh" id="zh"></div>
+      <div class="pinyin" id="pinyin"></div>
+      <div class="thai-box" id="thai"></div>
+    </main>
+  </div>
+
+  <div class="actions">
+    <button class="nav-btn" id="prev">← ก่อนหน้า</button>
+    <button class="thai-btn" id="thaiBtn">Thai</button>
+    <button class="nav-btn" id="next">ถัดไป →</button>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+  <div class="footer-note">ใช้ปุ่มลูกศรซ้าย–ขวาบนคีย์บอร์ดได้ และกด Space เพื่อเปิด/ซ่อนคำแปลไทย</div>
+</div>
+
+<script>
+const ALL = [{"zh": "到齐", "pinyin": "dào qí", "thai": "มาครบ / มาถึงครบทุกคน", "emoji": "👨‍👩‍👧‍👦", "cat": "โรงเรียน"}, {"zh": "只有", "pinyin": "zhǐ yǒu", "thai": "มีเพียง / เพียงแต่", "emoji": "☝️", "cat": "คำทั่วไป"}, {"zh": "请假", "pinyin": "qǐng jià", "thai": "ขอลา", "emoji": "📝", "cat": "โรงเรียน"}, {"zh": "知道", "pinyin": "zhī dào", "thai": "รู้ / ทราบ", "emoji": "💡", "cat": "คำทั่วไป"}, {"zh": "对面", "pinyin": "duì miàn", "thai": "ฝั่งตรงข้าม", "emoji": "↔️", "cat": "สถานที่"}, {"zh": "放学以后", "pinyin": "fàng xué yǐ hòu", "thai": "หลังเลิกเรียน", "emoji": "🎒", "cat": "โรงเรียน"}, {"zh": "看看", "pinyin": "kàn kan", "thai": "ลองดู / ไปดู", "emoji": "👀", "cat": "คำทั่วไป"}, {"zh": "美术馆", "pinyin": "měi shù guǎn", "thai": "พิพิธภัณฑ์ศิลปะ / หอศิลป์", "emoji": "🖼️", "cat": "สถานที่"}, {"zh": "音乐厅", "pinyin": "yīn yuè tīng", "thai": "หอแสดงดนตรี", "emoji": "🎵", "cat": "สถานที่"}, {"zh": "健身房", "pinyin": "jiàn shēn fáng", "thai": "ห้องออกกำลังกาย / ฟิตเนส", "emoji": "🏋️", "cat": "สถานที่"}, {"zh": "体育场", "pinyin": "tǐ yù chǎng", "thai": "สนามกีฬา", "emoji": "🏟️", "cat": "สถานที่"}, {"zh": "起床", "pinyin": "qǐ chuáng", "thai": "ตื่นนอน / ลุกจากเตียง", "emoji": "⏰", "cat": "กิจวัตร"}, {"zh": "身体", "pinyin": "shēn tǐ", "thai": "ร่างกาย / สุขภาพ", "emoji": "🧍", "cat": "สุขภาพ"}, {"zh": "舒服", "pinyin": "shū fu", "thai": "สบาย / รู้สึกดี", "emoji": "😊", "cat": "สุขภาพ"}, {"zh": "不舒服", "pinyin": "bù shū fu", "thai": "ไม่สบาย / รู้สึกไม่ดี", "emoji": "🤒", "cat": "สุขภาพ"}, {"zh": "头疼", "pinyin": "tóu téng", "thai": "ปวดศีรษะ", "emoji": "🤕", "cat": "สุขภาพ"}, {"zh": "咳嗽", "pinyin": "ké sou", "thai": "ไอ", "emoji": "😷", "cat": "สุขภาพ"}, {"zh": "感冒", "pinyin": "gǎn mào", "thai": "เป็นหวัด", "emoji": "🤧", "cat": "สุขภาพ"}, {"zh": "打电话", "pinyin": "dǎ diàn huà", "thai": "โทรศัพท์", "emoji": "📞", "cat": "กิจกรรม"}, {"zh": "敲门", "pinyin": "qiāo mén", "thai": "เคาะประตู", "emoji": "🚪", "cat": "กิจกรรม"}, {"zh": "开门", "pinyin": "kāi mén", "thai": "เปิดประตู", "emoji": "🔓", "cat": "กิจกรรม"}, {"zh": "同班同学", "pinyin": "tóng bān tóng xué", "thai": "เพื่อนร่วมชั้น", "emoji": "🧑‍🤝‍🧑", "cat": "โรงเรียน"}, {"zh": "吃药", "pinyin": "chī yào", "thai": "กินยา", "emoji": "💊", "cat": "สุขภาพ"}, {"zh": "已经", "pinyin": "yǐ jīng", "thai": "แล้ว / ได้...แล้ว", "emoji": "✅", "cat": "คำทั่วไป"}, {"zh": "好多了", "pinyin": "hǎo duō le", "thai": "ดีขึ้นมากแล้ว", "emoji": "🌤️", "cat": "สุขภาพ"}, {"zh": "进来", "pinyin": "jìn lái", "thai": "เข้ามา", "emoji": "➡️🚪", "cat": "กิจกรรม"}, {"zh": "走路", "pinyin": "zǒu lù", "thai": "เดินเท้า", "emoji": "🚶", "cat": "กิจกรรม"}, {"zh": "买东西", "pinyin": "mǎi dōng xi", "thai": "ซื้อของ", "emoji": "🛍️", "cat": "กิจกรรม"}, {"zh": "借书", "pinyin": "jiè shū", "thai": "ยืมหนังสือ", "emoji": "📚", "cat": "กิจกรรม"}, {"zh": "见朋友", "pinyin": "jiàn péng you", "thai": "พบเพื่อน", "emoji": "👋", "cat": "กิจกรรม"}, {"zh": "做作业", "pinyin": "zuò zuò yè", "thai": "ทำการบ้าน", "emoji": "✏️", "cat": "โรงเรียน"}, {"zh": "取钱", "pinyin": "qǔ qián", "thai": "ถอนเงิน", "emoji": "🏧", "cat": "กิจกรรม"}, {"zh": "加油", "pinyin": "jiā yóu", "thai": "เติมน้ำมัน / สู้ ๆ", "emoji": "⛽", "cat": "กิจกรรม"}, {"zh": "剪头发", "pinyin": "jiǎn tóu fa", "thai": "ตัดผม", "emoji": "💇", "cat": "กิจกรรม"}, {"zh": "打扫卫生", "pinyin": "dǎ sǎo wèi shēng", "thai": "ทำความสะอาด", "emoji": "🧹", "cat": "กิจกรรม"}, {"zh": "医院", "pinyin": "yī yuàn", "thai": "โรงพยาบาล", "emoji": "🏥", "cat": "สถานที่"}, {"zh": "看病", "pinyin": "kàn bìng", "thai": "ไปหาหมอ / ตรวจรักษา", "emoji": "🩺", "cat": "สุขภาพ"}, {"zh": "一下午", "pinyin": "yí xià wǔ", "thai": "ตลอดช่วงบ่าย", "emoji": "🌇", "cat": "เวลา"}, {"zh": "觉得", "pinyin": "jué de", "thai": "รู้สึก / คิดว่า", "emoji": "💭", "cat": "คำทั่วไป"}, {"zh": "家", "pinyin": "jiā", "thai": "บ้าน", "emoji": "🏠", "cat": "สถานที่"}, {"zh": "学校", "pinyin": "xué xiào", "thai": "โรงเรียน", "emoji": "🏫", "cat": "สถานที่"}, {"zh": "门口", "pinyin": "mén kǒu", "thai": "หน้าประตู / ทางเข้า", "emoji": "🚪", "cat": "สถานที่"}, {"zh": "老师", "pinyin": "lǎo shī", "thai": "คุณครู", "emoji": "👩‍🏫", "cat": "โรงเรียน"}, {"zh": "同学", "pinyin": "tóng xué", "thai": "เพื่อนนักเรียน", "emoji": "🧒", "cat": "โรงเรียน"}];
+let deck = [...ALL];
+let index = 0;
+let thaiVisible = false;
+
+const el = id => document.getElementById(id);
+const categories = ["ทั้งหมด", ...new Set(ALL.map(x=>x.cat))];
+categories.forEach(c => {
+  const o = document.createElement("option");
+  o.value = c; o.textContent = "หมวด: " + c;
+  el("category").appendChild(o);
+});
+
+function render() {
+  const c = deck[index];
+  el("emoji").textContent = c.emoji;
+  el("zh").textContent = c.zh;
+  el("pinyin").textContent = c.pinyin;
+  el("thai").textContent = c.thai;
+  el("badge").textContent = c.cat;
+  el("count").textContent = `${index+1} / ${deck.length}`;
+  el("thai").classList.toggle("show", thaiVisible);
+  el("thaiBtn").textContent = thaiVisible ? "ซ่อน Thai" : "Thai";
+  el("bar").style.width = `${((index+1)/deck.length)*100}%`;
+}
+
+function move(step) {
+  index = (index + step + deck.length) % deck.length;
+  thaiVisible = false;
+  render();
+}
+el("prev").onclick = () => move(-1);
+el("next").onclick = () => move(1);
+el("thaiBtn").onclick = () => { thaiVisible = !thaiVisible; render(); };
+el("shuffle").onclick = () => {
+  for (let i=deck.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+  }
+  index=0; thaiVisible=false; render();
+};
+el("category").onchange = e => {
+  deck = e.target.value === "ทั้งหมด" ? [...ALL] : ALL.filter(x=>x.cat===e.target.value);
+  index=0; thaiVisible=false; render();
+};
+document.addEventListener("keydown", e => {
+  if(e.key==="ArrowLeft") move(-1);
+  if(e.key==="ArrowRight") move(1);
+  if(e.code==="Space") { e.preventDefault(); thaiVisible=!thaiVisible; render(); }
+});
+render();
+</script>
+</body>
+</html>
